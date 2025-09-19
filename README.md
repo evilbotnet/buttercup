@@ -21,9 +21,7 @@
 - **Storage:** 100 GB available disk space
 - **Network:** Stable internet connection for downloading dependencies
 
-**Note:** Buttercup uses third-party AI providers (LLMs from companies like OpenAI, Anthropic and Google), which cost money. Please ensure that you manage per-deployment costs by using the built-in LLM budget setting.
-
-**Note:** Buttercup works best with access to models from OpenAI **and** Anthropic, but can be run with at least one API key from one third-party provider (support for Gemini coming soon).
+**Note:** Buttercup can be configured to use a local LLM for development and testing. See the "Using a Local LLM" section for more details.
 
 ### Supported Systems
 
@@ -91,7 +89,7 @@ When a deployment is successful, you should see all pods in "Running" or "Comple
 
 1. Send Buttercup a simple task
 
-**Note:** When tasked, Buttercup will start consuming third-party AI resources.
+**Note:** When tasked, Buttercup will start using the configured LLM.
 
 This command will make Buttercup pull down an example repo [example-libpng](https://github.com/tob-challenges/example-libpng) with a known vulnerability. Buttercup will start fuzzing it to find and patch vulnerabilities.
 
@@ -113,7 +111,7 @@ In the GUI you can monitor active tasks and see when Buttercup finds bugs and ge
 
 1. Stop Buttercup
 
-**Note:** This is an important step to ensure Buttercup shuts down and stops consuming third-party AI resources.
+**Note:** This is an important step to ensure Buttercup shuts down.
 
 ```bash
 make undeploy
@@ -134,15 +132,33 @@ Then navigate to `http://localhost:33301` in your web browser to view:
 - Error monitoring
 - Performance insights
 
-If you configured LangFuse during setup, you can also monitor LLM usage and costs there.
-
 For additional log access methods, see the [Quick Reference Guide](guides/QUICK_REFERENCE.md).
+
+## Using a Local LLM
+
+Buttercup can be configured to use a local LLM for development and testing. To do so, you will need to have a local Ollama server running. You can then update the `litellm/litellm_config.yaml` file to point to your local LLM.
+
+For example, to use the `phi3` model, you would update the `model_list` in `litellm/litellm_config.yaml` to look like this:
+
+```yaml
+model_list:
+  - model_name: local-llm
+    litellm_params:
+      model: ollama/phi3
+      api_base: http://host.docker.internal:11434
+
+  - model_name: local-embedding-model
+    litellm_params:
+      model: ollama/nomic-embed-text
+      api_base: http://host.docker.internal:11434
+```
+
+You will also need to update the `BUTTERCUP_LITELLM_HOSTNAME` environment variable in `dev/docker-compose/env.dev.compose` to point to your local `litellm` instance.
 
 ## Additional Resources
 
 - [Quick Reference Guide](guides/QUICK_REFERENCE.md) - Common commands and troubleshooting
 - [Manual Setup Guide](guides/MANUAL_SETUP.md) - Detailed manual installation steps
-- [AKS Deployment Guide](guides/AKS_DEPLOYMENT.md) - Production deployment on Azure
 - [Contributing Guidelines](CONTRIBUTING.md) - Development workflow and standards
 - [Deployment Documentation](deployment/README.md) - Advanced deployment configuration
 - [Writing Custom Challenges](guides/CUSTOM_CHALLENGES.md) - Custom project configuration and setup
